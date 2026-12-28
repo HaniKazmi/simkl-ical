@@ -194,13 +194,21 @@ test('the first credited director is the one the column names', () => {
 });
 
 test('a collection names the franchise, without its suffix', () => {
-  assert.equal(franchiseOf({ belongs_to_collection: { name: 'The Dark Knight Collection' } }, 'The Dark Knight'), 'The Dark Knight');
+  assert.equal(franchiseOf({ belongs_to_collection: { name: 'The Dark Knight Collection' } }, 'The Dark Knight'), 'Dark Knight');
   assert.equal(franchiseOf({ belongs_to_collection: { name: 'Star Wars Collection' } }, 'Star Wars'), 'Star Wars');
 });
 
 test('a film in no collection is its own franchise', () => {
   assert.equal(franchiseOf({ belongs_to_collection: null }, '1917'), '1917');
   assert.equal(franchiseOf(undefined, 'Primer'), 'Primer');
+});
+
+// The column is shared with the show tab, which files `The Bear` under `Bear`.
+test('a franchise drops a leading article, from a title and a collection alike', () => {
+  assert.equal(franchiseOf({ belongs_to_collection: null }, 'The Handmaiden'), 'Handmaiden');
+  assert.equal(franchiseOf(undefined, 'A Quiet Place'), 'Quiet Place');
+  assert.equal(franchiseOf({ belongs_to_collection: { name: 'The Matrix Collection' } }, 'The Matrix Reloaded'), 'Matrix');
+  assert.equal(franchiseOf(undefined, 'Theodore Rex'), 'Theodore Rex');
 });
 
 test('the banner is the highest-voted English backdrop, at the width the tab uses', () => {
