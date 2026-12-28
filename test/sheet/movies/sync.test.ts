@@ -205,8 +205,8 @@ test('a new film is inserted below the last row, fully filled, and verifies', as
       assert.deepEqual(cell('Genre'), { stringValue: 'Adventure' });
       assert.deepEqual(cell('Other Genres'), { stringValue: 'Sci-Fi' });
       assert.deepEqual(cell('Certificate'), { numberValue: 12 });
-      // TMDB suffixes every collection name; the column does not.
-      assert.deepEqual(cell('Franchise'), { stringValue: 'A New Film' });
+      // TMDB suffixes every collection name, and the column carries no article.
+      assert.deepEqual(cell('Franchise'), { stringValue: 'New Film' });
       assert.deepEqual(cell('Director'), { stringValue: 'A Director' });
       // Text, matching every other id cell on the tab.
       assert.deepEqual(cell('ID'), { stringValue: '999' });

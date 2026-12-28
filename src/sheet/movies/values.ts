@@ -9,7 +9,7 @@
  */
 
 import { plainDateIn, releaseDate } from '../../shared/dates.ts';
-import { CERTIFICATE_AGES, artworkKeyFor, artworkLink, dateSerial, mapGenres, STYLE_ANIME, STYLE_REALISTIC, STYLE_STYLISED, type Style } from '../values.ts';
+import { CERTIFICATE_AGES, artworkKeyFor, artworkLink, dateSerial, franchiseKeyFor, mapGenres, STYLE_ANIME, STYLE_REALISTIC, STYLE_STYLISED, type Style } from '../values.ts';
 import { config } from '../../shared/config.ts';
 import type { TmdbBackdrop, TmdbMovie, TmdbRelease } from '../../api/tmdb/types.ts';
 
@@ -247,18 +247,19 @@ export const certificateOf = (movie: TmdbMovie | undefined): number | null => {
 export const directorOf = (movie: TmdbMovie | undefined): string | null =>
   movie?.credits?.crew?.find((member) => member.job === 'Director')?.name?.trim() || null;
 
-/** `The Dark Knight Collection` and `Dark Knight` are the same franchise to a reader. */
-const normaliseFranchise = (value: string): string =>
-  value
-    .replace(/\s+Collection$/i, '')
-    .trim();
-
 /**
  * The `Franchise` cell: TMDB's collection name with its ` Collection` suffix
- * removed, and the film's own title where TMDB knows no collection.
+ * removed, or the film's own title where TMDB knows no collection, and either
+ * way minus a leading article.
  *
- * Together those reproduce 221 of 347 rows — 108 of the 212 films that have a
- * collection, and 113 of the 135 that do not. The 104 that miss are one
+ * The article goes through the show tab's `franchiseKeyFor` because the column
+ * is one vocabulary across the tabs: `The Matrix Collection` is filed
+ * `Matrix`, and a film and a show of one franchise only group together under
+ * one spelling. No franchise on the tab starts with an article.
+ *
+ * Together those reproduce 229 of 403 rows — 119 of the 252 films that have a
+ * collection, and 110 of the 151 that do not; keeping the article reproduces
+ * 184, and no row it gets right is one this gets wrong. Most that miss are one
  * systematic case rather than noise: the cell holds a studio or a universe
  * where TMDB holds a series, so Finding Nemo is filed `Pixar`, The Dark Knight
  * `DC`, and Stand by Me `Stephen King`. Nothing TMDB serves carries that, so a
@@ -266,7 +267,7 @@ const normaliseFranchise = (value: string): string =>
  */
 export const franchiseOf = (movie: TmdbMovie | undefined, title: string): string => {
   const collection = movie?.belongs_to_collection?.name?.trim();
-  return collection ? normaliseFranchise(collection) : title;
+  return franchiseKeyFor(collection ? collection.replace(/\s+Collection$/i, '') : title);
 };
 
 /** The width every `image.tmdb.org` banner on the tab already uses. */
